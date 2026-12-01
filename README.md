@@ -18,4 +18,4 @@ python demo.py --weights best.pt --source your_video.mp4
 
 复现训练：下载 `detection_dataset.tar.gz`，依次运行 `prepare_archive.py detection_dataset.tar.gz --dest smoke_dataset --smoke`、`prepare_pilot_extended.py`、`train_pilot.py`、`train_extended.py`；使用兼容 CUDA 的 PyTorch。
 
-学习过程由 AI 辅助（包括代码编写与实验整理）。
+本作业使用 AI 辅助完成。
