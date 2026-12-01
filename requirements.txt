@@ -1,0 +1,5 @@
+ultralytics==8.4.224
+numpy
+opencv-python
+polars
+# Install a CUDA-compatible PyTorch build for GPU training, e.g. cu128.
