@@ -1,0 +1,17 @@
+{
+  "source": "IMG_1688.MP4",
+  "weights": "best.pt",
+  "confidence": 0.25,
+  "image_size": 640,
+  "fps": 30.0,
+  "frames": 309,
+  "seconds": 10.3,
+  "frames_with_detections": 76,
+  "predicted_class_counts": {
+    "Nestle": 74,
+    "Aquafina": 1,
+    "Deer": 10,
+    "Kirkland": 3
+  },
+  "note": "Model outputs, not ground truth; brands may be misclassified on unseen products."
+}
