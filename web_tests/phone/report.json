@@ -1,0 +1,23 @@
+{
+  "source": "phone.webm",
+  "model_classes": {
+    "0": "bottle",
+    "1": "cup",
+    "2": "laptop",
+    "3": "cell phone",
+    "4": "book",
+    "5": "scissors"
+  },
+  "input_fps": 25.0,
+  "sampling_stride": 2,
+  "output_fps": 12.5,
+  "frames": 150,
+  "seconds": 12.0,
+  "frames_with_detections": 133,
+  "predicted_class_counts": {
+    "cell phone": 142,
+    "bottle": 2
+  },
+  "threshold": 0.25,
+  "note": "Prediction counts are not ground-truth accuracy."
+}

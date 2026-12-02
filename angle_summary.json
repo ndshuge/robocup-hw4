@@ -4,40 +4,40 @@
   "notes": "held-out photos and synthetic rotations, not independent live scenes",
   "metrics": {
     "0": {
-      "images": 150,
-      "with_detections": 146,
-      "tp": 385,
-      "fp": 83,
-      "fn": 80,
-      "precision": 0.8226495726495726,
-      "recall": 0.8279569892473119
+      "images": 240,
+      "with_detections": 234,
+      "tp": 624,
+      "fp": 181,
+      "fn": 207,
+      "precision": 0.7751552795031056,
+      "recall": 0.7509025270758123
     },
     "90": {
-      "images": 150,
-      "with_detections": 98,
-      "tp": 82,
-      "fp": 84,
-      "fn": 383,
-      "precision": 0.4939759036144578,
-      "recall": 0.17634408602150536
+      "images": 240,
+      "with_detections": 239,
+      "tp": 549,
+      "fp": 180,
+      "fn": 282,
+      "precision": 0.7530864197530864,
+      "recall": 0.6606498194945848
     },
     "180": {
-      "images": 150,
-      "with_detections": 140,
-      "tp": 332,
-      "fp": 98,
-      "fn": 133,
-      "precision": 0.772093023255814,
-      "recall": 0.7139784946236559
+      "images": 240,
+      "with_detections": 235,
+      "tp": 593,
+      "fp": 202,
+      "fn": 238,
+      "precision": 0.7459119496855345,
+      "recall": 0.7135980746089049
     },
     "270": {
-      "images": 150,
-      "with_detections": 98,
-      "tp": 89,
-      "fp": 86,
-      "fn": 376,
-      "precision": 0.5085714285714286,
-      "recall": 0.1913978494623656
+      "images": 240,
+      "with_detections": 237,
+      "tp": 559,
+      "fp": 203,
+      "fn": 272,
+      "precision": 0.7335958005249343,
+      "recall": 0.6726835138387485
     }
   },
   "demo_frames": 360

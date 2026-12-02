@@ -1,0 +1,23 @@
+{
+  "source": "book.webm",
+  "model_classes": {
+    "0": "bottle",
+    "1": "cup",
+    "2": "laptop",
+    "3": "cell phone",
+    "4": "book",
+    "5": "scissors"
+  },
+  "input_fps": 30.0,
+  "sampling_stride": 2,
+  "output_fps": 15.0,
+  "frames": 180,
+  "seconds": 12.0,
+  "frames_with_detections": 93,
+  "predicted_class_counts": {
+    "laptop": 95,
+    "book": 59
+  },
+  "threshold": 0.25,
+  "note": "Prediction counts are not ground-truth accuracy."
+}

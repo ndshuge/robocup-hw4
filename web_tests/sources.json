@@ -1,0 +1,86 @@
+[
+  {
+    "key": "scissors",
+    "path": "web_test_videos\\scissors.webm",
+    "title": "Aerra's Films of the Ordinary IV -- Scissors Cutting Card Stock.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Aerra%27s_Films_of_the_Ordinary_IV_--_Scissors_Cutting_Card_Stock.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerra%27s_Films_of_the_Ordinary_IV_--_Scissors_Cutting_Card_Stock.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Aerrapc\" title=\"User:Aerrapc\">Aerra Carnicom</a> / \u827e\u6676\u76ee",
+    "size": 1006547,
+    "verified": true
+  },
+  {
+    "key": "laptop",
+    "path": "web_test_videos\\laptop.ogv",
+    "title": "Typing example.ogv",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Typing_example.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source": "https://commons.wikimedia.org/wiki/File:Typing_example.ogv",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "artist": "<a href=\"//commons.wikimedia.org/wiki/User:NotFromUtrecht\" title=\"User:NotFromUtrecht\">NotFromUtrecht</a>",
+    "size": 14270464,
+    "verified": true
+  },
+  {
+    "key": "bottle_flip",
+    "title": "Water bottle flipping.webm",
+    "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:LittleT889&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:LittleT889 (page does not exist)\">LittleT889</a>",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Water_bottle_flipping.webm",
+    "path": "web_test_videos\\bottle_flip.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_bottle_flipping.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "size": 453034,
+    "verified": true
+  },
+  {
+    "key": "bottle_shake",
+    "title": "Shake water sample in 1 liter bottle.webm",
+    "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Cirosantilli2\" title=\"User:Cirosantilli2\">Cirosantilli2</a>",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Shake_water_sample_in_1_liter_bottle.webm",
+    "path": "web_test_videos\\bottle_shake.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Shake_water_sample_in_1_liter_bottle.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "size": 3187409,
+    "verified": true
+  },
+  {
+    "key": "phone",
+    "path": "web_test_videos\\phone.webm",
+    "title": "Short video presentation of Sony Ericsson W980 mobile phone in switched off state.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Short_video_presentation_of_Sony_Ericsson_W980_mobile_phone_in_switched_off_state.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source": "https://commons.wikimedia.org/wiki/File:Short_video_presentation_of_Sony_Ericsson_W980_mobile_phone_in_switched_off_state.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Pittigrilli\" title=\"User:Pittigrilli\">Pittigrilli</a>",
+    "size": 11681422,
+    "verified": true
+  },
+  {
+    "key": "book",
+    "path": "web_test_videos\\book.webm",
+    "title": "Perfect binding vs Saddle Stitch.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Perfect_binding_vs_Saddle_Stitch.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source": "https://commons.wikimedia.org/wiki/File:Perfect_binding_vs_Saddle_Stitch.webm",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://vimeo.com/typotheque\">Typotheque</a>",
+    "size": 5985777,
+    "verified": true
+  },
+  {
+    "key": "cup",
+    "path": "web_test_videos/cup.webm",
+    "title": "Thermochromic mug.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Thermochromic_mug.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Thermochromic_mug.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "The wub",
+    "size": 2789677,
+    "verified": true
+  }
+]

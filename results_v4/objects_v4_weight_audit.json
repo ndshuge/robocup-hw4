@@ -1,0 +1,17 @@
+{
+  "initial": "objects_s_init.pt",
+  "trained": "runs/objects_v4/weights/best.pt",
+  "changed_parameters": 156,
+  "examples": [
+    "model.10.cv1.conv.weight",
+    "model.10.cv1.bn.weight",
+    "model.10.cv1.bn.bias",
+    "model.10.cv2.conv.weight",
+    "model.10.cv2.bn.weight",
+    "model.10.cv2.bn.bias",
+    "model.10.m.0.attn.qkv.conv.weight",
+    "model.10.m.0.attn.qkv.bn.weight",
+    "model.10.m.0.attn.qkv.bn.bias",
+    "model.10.m.0.attn.proj.conv.weight"
+  ]
+}

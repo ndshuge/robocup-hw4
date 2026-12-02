@@ -1,0 +1,23 @@
+{
+  "source": "bottle_flip.webm",
+  "model_classes": {
+    "0": "bottle",
+    "1": "cup",
+    "2": "laptop",
+    "3": "cell phone",
+    "4": "book",
+    "5": "scissors"
+  },
+  "input_fps": 29.97002997002997,
+  "sampling_stride": 2,
+  "output_fps": 14.985014985014985,
+  "frames": 104,
+  "seconds": 6.940266666666667,
+  "frames_with_detections": 57,
+  "predicted_class_counts": {
+    "bottle": 56,
+    "cell phone": 2
+  },
+  "threshold": 0.25,
+  "note": "Prediction counts are not ground-truth accuracy."
+}

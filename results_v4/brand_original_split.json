@@ -1,0 +1,21 @@
+{
+  "train": {
+    "images": 4000,
+    "objects": {
+      "Aquafina": 4285,
+      "Kirkland": 2941,
+      "Deer": 3564,
+      "Nestle": 3060
+    }
+  },
+  "val": {
+    "images": 870,
+    "objects": {
+      "Aquafina": 942,
+      "Nestle": 675,
+      "Kirkland": 611,
+      "Deer": 762
+    }
+  },
+  "validation": "official validation"
+}
