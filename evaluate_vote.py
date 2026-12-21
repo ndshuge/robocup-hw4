@@ -1,4 +1,4 @@
-"""Compare 640 vs. fused views on prepare_six.py splits, one image per forward.
+"""Compare 640 vs. stable and detail modes on prepare_six.py splits, one image per forward.
 python evaluate_vote.py --objects objects_11l.pt --data coco_v5 --output comparison.json
 No fallback model or temporal logic is used for these still-image metrics.
 """
@@ -15,6 +15,7 @@ from ultralytics.engine.validator import BaseValidator
 from ultralytics.utils.metrics import ap_per_class, box_iou
 
 from stable_vote import CATS, infer, fuse
+from detail_vote import detail_fuse, refine_views
 
 
 def targets(file, h, w):
@@ -37,7 +38,7 @@ def evaluate(model, data, split, device):
     files = sorted((data / "images" / split).glob("*.jpg"))
     if not files:
         raise FileNotFoundError(f"Empty image split: {split}")
-    cuts = {"base": .25, "vote": .32}
+    cuts = {"base": .25, "vote": .32, "detail": .34}
     stats = {key: [] for key in cuts}
     for file in files:
         im = cv2.imread(str(file))
@@ -45,8 +46,10 @@ def evaluate(model, data, split, device):
             raise ValueError(f"Unreadable image: {file}")
         views = {key: infer(model, im, size, flip, device, conf=.001)
                  for key, size, flip in [("base", 640, False), ("mirror", 640, True), ("large", 960, False)]}
+        refine_views(views, model, im, device, conf=.001)
         boxes, labels = targets(data / "labels" / split / (file.stem + ".txt"), *im.shape[:2])
-        predictions = {"base": torch.tensor(views["base"]).reshape(-1, 6), "vote": fuse(views)}
+        predictions = {"base": torch.tensor(views["base"]).reshape(-1, 6), "vote": fuse(views),
+                       "detail": detail_fuse(views)}
         for key, pred in predictions.items():
             # Match a second time after thresholding so discarded boxes cannot claim a target.
             fixed = pred[pred[:, 4] >= cuts[key]]

@@ -3,7 +3,7 @@ import torch
 from torchvision.ops import box_iou, batched_nms
 
 
-def fuse(row,views=('base','mirror','large'),weights=(1,1,.85),cut=.001):
+def fuse(row,views=('base','mirror','large'),weights=(1,1,.85),cut=.001, *, nms=.55, peak=.35):
     """Blend the best same-class overlap from each view, penalizing missing votes."""
     if len(views) != len(weights) or any(w<=0 for w in weights):
         raise ValueError("Pass one positive weight per view")
@@ -13,7 +13,7 @@ def fuse(row,views=('base','mirror','large'),weights=(1,1,.85),cut=.001):
         items.append(a[a[:,4]>=cut])
     boxes=torch.cat(items)
     if not len(boxes):return boxes
-    keep=batched_nms(boxes[:,:4],boxes[:,4],boxes[:,5],.55)[:300]
+    keep=batched_nms(boxes[:,:4],boxes[:,4],boxes[:,5],nms)[:300]
     seeds=boxes[keep]
     coord=torch.zeros_like(seeds[:,:4]);den=torch.zeros_like(seeds[:,4])
     for a,w in zip(items,weights):
@@ -26,8 +26,8 @@ def fuse(row,views=('base','mirror','large'),weights=(1,1,.85),cut=.001):
         den+=w*score
     out=seeds.clone()
     out[:,:4]=coord/den.clamp(min=1e-9)[:,None]
-    out[:,4]=.35*seeds[:,4]+.65*den/sum(weights)
-    return out[batched_nms(out[:,:4],out[:,4],out[:,5],.55)]
+    out[:,4]=peak*seeds[:,4]+(1-peak)*den/sum(weights)
+    return out[batched_nms(out[:,:4],out[:,4],out[:,5],nms)]
 
 CATS=['bottle','cup','laptop','cell phone','book','scissors']
 
@@ -72,10 +72,13 @@ class Confirm:
     def __init__(self):
         self.history=[]
         self.last=[]
+    def proposals(self,row):
+        return fuse(row),row['small']+row['alt']
     def step(self,row):
-        candidates=[b for b in fuse(row).tolist() if b[4]>=.14]
+        voted,backup=self.proposals(row)
+        candidates=[b for b in voted.tolist() if b[4]>=.14]
         extra=[]
-        for b in sorted(row['small']+row['alt'],key=lambda x:-x[4]):
+        for b in sorted(backup,key=lambda x:-x[4]):
             if not ((b[5]==5 and b[4]>=.17) or (b[5]==0 and b[4]>=.80)):continue
             if not any(overlap(b,p)>.48 and p[4]>=b[4] for p in candidates+extra):extra.append(b)
         current=sorted(candidates+extra,key=lambda b:-b[4])

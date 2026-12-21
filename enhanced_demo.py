@@ -5,6 +5,7 @@ For scissors, it also contributes non-overlapping candidates above 0.30 on every
 All classes remain eligible. Low-confidence single-frame detections
 are suppressed using overlap in the preceding frame. No boxes are interpolated.
 Use --stable for three-view box voting and temporal confirmation (stable_vote.py).
+Use --detail for five-view small-object fusion and overlapping crop checks.
 The JSONL beside the video is a local audit, not ground truth.
 """
 import argparse, hashlib, json, subprocess
@@ -63,10 +64,10 @@ def background(title,mode,credit,model,scale):
     d.rectangle((24,68,930,652),fill='#07101A')
     text(958,86,'模型预测',27)
     text(958,133,model,19,'#B8C9DB')
-    text(958,166,scale,18,'#B8C9DB')
+    text(958,166,scale,14 if 'detail' in model else 18,'#B8C9DB')
     d.line((958,215,1254,215),fill='#3B4B60',width=1)
     text(958,233,'类别',18,'#A8BACD');text(1169,233,'置信度',18,'#A8BACD')
-    text(958,612,'多视角融合  /  连续帧确认' if 'vote' in model else '阈值 0.25   ·   '+('低分框需连续两帧' if 'fallback' in model else '单图检测'),16,'#9EB0C7')
+    text(958,612,'小目标复查  /  连续帧确认' if 'detail' in model else '多视角融合  /  连续帧确认' if 'vote' in model else '阈值 0.25   ·   '+('低分框需连续两帧' if 'fallback' in model else '单图检测'),16,'#9EB0C7')
     text(25,670,credit,18,'#B8C9DB')
     return cv2.cvtColor(np.asarray(im),cv2.COLOR_RGB2BGR)
 def paint(img,rows,title,mode,credit,model,sizes,stamp):
@@ -119,6 +120,48 @@ def brand_gallery(path):
     f,rs=max(pool,key=lambda v:(len(set(r[0] for r in v[1])),min(r[4] for r in v[1])))
     for ang in (0,90,180,270):yield f,ang
 
+def scorecard(path):
+    """Draw measured still-image AP, distinct from class presence in video frames."""
+    metrics=json.loads(path.read_text(encoding='utf8'))
+    im=Image.new('RGB',(1280,720),'#101A29')
+    draw=ImageDraw.Draw(im)
+    mint='#8BE6CB'
+    muted='#ADBED3'
+    def text(x,y,label,size,color='#EDF4FA',anchor='lm'):
+        draw.text((x,y),label,font=font(size),fill=color,anchor=anchor)
+    def pct(number):
+        return f'{number*100:.2f}%'
+
+    text(52,48,'RoboCup   /   HW4',24,mint)
+    text(330,48,'同一权重下的单图检测对照',29)
+    text(1224,48,'COCO 2017   /   子集',21,muted,'rm')
+    draw.line((52,90,1224,90),fill='#41536A')
+    for x,split,title in [(52,'val','验证集'),(656,'test','测试集')]:
+        data=metrics[split]
+        old,new=data['vote'],data['detail']
+        text(x,132,f"{title}   /   {data['images']} 张   ·   {len(new['AP50'])} 类   ·   mAP50",23,muted)
+        text(x,203,pct(old['mAP50']),45)
+        text(x+210,201,'→',40,muted)
+        text(x+295,203,pct(new['mAP50']),45,mint)
+    draw.line((52,262,1224,262),fill='#41536A')
+    text(52,307,'验证集各类 AP50',24)
+    text(956,307,'三视角',20,muted,'rm')
+    text(1204,307,'按目标大小融合',20,mint,'rm')
+    for j,(name,cn) in enumerate(zip(['bottle','cup','laptop','cell phone','book','scissors'],
+                                     ['水瓶','杯子','笔记本电脑','手机','书本','剪刀'])):
+        a,b=[metrics['val'][key]['AP50'][name] for key in ('vote','detail')]
+        y=357+j*45
+        text(52,y,cn,21)
+        for dy,value,col in [(-7,a,'#798EA9'),(3,b,mint)]:
+            draw.rectangle((222,y+dy,222+570*value,y+dy+5),fill=col)
+        text(956,y,pct(a),21,muted,'rm')
+        text(1204,y,pct(b),21,mint,'rm')
+    draw.line((52,622,1224,622),fill='#41536A')
+    text(52,666,'测试集无剪刀标注。单图评估不含视频连续帧确认、局部复查和轮廓修正。',20,muted)
+    text(1224,666,'evaluate_vote.py',19,muted,'rm')
+    return cv2.cvtColor(np.asarray(im),cv2.COLOR_RGB2BGR)
+
+
 def run(a):
     root=a.repo;dest=a.output; dest.parent.mkdir(parents=True,exist_ok=True)
     objects=YOLO(str(a.objects or root/'six_l/fit/weights/best.pt'))
@@ -146,14 +189,18 @@ def run(a):
                     repeat=45 if j==4 else (33 if j<4 else 30)
                     proc.stdin.write(board.tobytes()*repeat);count+=repeat
                     print(file.name,ang,[(b[0],round(b[1],2)) for b in rows],flush=True)
-            if a.stable:
+            if a.stable or a.detail:
                 import torch
                 torch.set_num_threads(2)
-                from stable_vote import Confirm,collect,CATS
+                from stable_vote import CATS
+                if a.detail:
+                    from detail_vote import DetailConfirm as Confirm, collect_detail as collect, tighten_handles
+                else:
+                    from stable_vote import Confirm, collect
                 if any([m.names[i] for i in range(len(m.names))]!=CATS for m in (objects,fallback)):
                     raise ValueError('Expected HW4 six-class models in the original label order')
             for key,start,stop,title,by in scenes:
-                if a.stable:detector=Confirm()
+                if a.stable or a.detail:detector=Confirm()
                 if a.personal:
                     file=a.personal[key];credit='手机实拍   /   未参与训练';mode='实拍视频 · 本地复核'
                 else:
@@ -169,8 +216,13 @@ def run(a):
                     if not ok or idx/rate>=stop:break
                     if idx/rate+1e-6<next_time:continue
                     next_time+=1/FPS
-                    if a.stable:
-                        rows,primary,extra=detector.step(collect(objects,fallback,im,a.device))
+                    if a.stable or a.detail:
+                        raw_views=collect(objects,fallback,im,a.device)
+                        rows,primary,extra=detector.step(raw_views)
+                        if a.detail:
+                            for row in rows:
+                                if row[0]=='scissors':
+                                    row[2]=tighten_handles(im,row[2])
                     else:
                         raw=predict(objects,im,[640])
                         primary=raw
@@ -184,17 +236,31 @@ def run(a):
                         previous=raw
                     stats.update(set(b[0] for b in rows))
                     audit.write(json.dumps([file.name,idx,idx/rate,rows,primary,extra])+'\n')
-                    board=paint(im,rows,title,mode,credit,'YOLO11l + 11s vote' if a.stable else 'YOLO11l + 11s fallback',[640,960,480] if a.stable else [640,480],f'{file.stem}   /   {idx/rate:.2f} s')
+                    if a.detail:
+                        legend='YOLO11l + 11s detail'
+                        sizes=[384,480,640,960,1280] if raw_views['strip'] else [480,640,960,1280]
+                    else:
+                        legend='YOLO11l + 11s vote' if a.stable else 'YOLO11l + 11s fallback'
+                        sizes=[640,960,480] if a.stable else [640,480]
+                    board=paint(im,rows,title,mode,credit,legend,sizes,f'{file.stem}   /   {idx/rate:.2f} s')
                     proc.stdin.write(board.tobytes());count+=1;n+=1
                 cap.release();assert n>0
                 print(file.name,n,dict(stats),flush=True)
+            if a.metrics:
+                board=scorecard(a.metrics)
+                for _ in range(8*FPS):
+                    proc.stdin.write(board.tobytes())
+                    count+=1
     finally:
         proc.stdin.close();status=proc.wait()
     cap=cv2.VideoCapture(str(dest));assert status==0 and int(cap.get(7))==count and cap.read()[0]
     cap.release();print('Verified',dest,count,count/FPS,flush=True)
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('--stable',action='store_true',help='Use three-view box voting and temporal confirmation')
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument('--detail',action='store_true',help='Recheck small objects, crop votes and scissor handles')
+    modes.add_argument('--stable',action='store_true',help='Use three-view box voting and temporal confirmation')
+    p.add_argument('--metrics',type=Path,help='Append the paired results JSON from evaluate_vote.py')
     p.add_argument('--repo',type=Path,default=Path(__file__).resolve().parent)
     p.add_argument('--videos',type=Path);p.add_argument('--brand-data',type=Path)
     p.add_argument('--objects',type=Path);p.add_argument('--weights',type=Path);p.add_argument('--output',type=Path,required=True)
@@ -203,4 +269,5 @@ if __name__=='__main__':
     p.add_argument('--device',default='0')
     ARGS=p.parse_args()
     if not ARGS.personal and not (ARGS.videos and ARGS.brand_data):p.error('Supply --videos and --brand-data')
+    if ARGS.metrics and (not ARGS.detail or ARGS.personal):p.error('--metrics requires the public --detail demo')
     run(ARGS)
