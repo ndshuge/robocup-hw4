@@ -24,8 +24,8 @@ SCENES=[
  ('cup',0,3,'杯子','The wub · CC BY-SA 4.0'),
  ('phone',.5,3.5,'手机','Pittigrilli · CC BY-SA 4.0'),
  ('scissors',2.5,6,'剪刀','Aerra Carnicom · CC BY-SA 4.0'),
- ('laptop',3,7,'桌面多物体','NotFromUtrecht · CC BY-SA 3.0'),
- ('book',3,6,'书本','Typotheque · CC BY 3.0')]
+ ('book',3,6,'书本','Typotheque · CC BY 3.0'),
+ ('laptop',3,7,'桌面多物体','NotFromUtrecht · CC BY-SA 3.0')]
 BGR=[(115,229,97),(23,210,253),(245,197,85),(219,137,255),(103,155,253),(255,227,79)]
 @lru_cache(None)
 def font(size):
@@ -179,7 +179,7 @@ def run(a):
             if not a.personal:
                 brand=YOLO(str(a.weights or root/'runs/brand_v5_pilot_soft/weights/best.pt'))
                 gallery=list(brand_gallery(a.brand_data))
-                for j in (4,0,1,2,3,5,6,7):
+                for j in (0,1,2,3,4,5,6,7):
                     file,ang=gallery[j]
                     im=cv2.imread(str(file)); im=np.ascontiguousarray(np.rot90(im,-ang//90))
                     rows=predict(brand,im,[640]);audit.write(json.dumps([file.name,'rotation',ang,rows])+'\n')
