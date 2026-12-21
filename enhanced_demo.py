@@ -1,9 +1,10 @@
 """Video of freshly computed predictions from separately trained checkpoints.
 See train_enhanced.py for reproduction. The original submission models stay unchanged.
-The submitted YOLO11s contributes high-confidence bottle boxes on empty frames.
+In default mode, the submitted YOLO11s contributes high-confidence bottle boxes on empty frames.
 For scissors, it also contributes non-overlapping candidates above 0.30 on every scene.
 All classes remain eligible. Low-confidence single-frame detections
 are suppressed using overlap in the preceding frame. No boxes are interpolated.
+Use --stable for three-view box voting and temporal confirmation (stable_vote.py).
 The JSONL beside the video is a local audit, not ground truth.
 """
 import argparse, hashlib, json, subprocess
@@ -65,7 +66,7 @@ def background(title,mode,credit,model,scale):
     text(958,166,scale,18,'#B8C9DB')
     d.line((958,215,1254,215),fill='#3B4B60',width=1)
     text(958,233,'类别',18,'#A8BACD');text(1169,233,'置信度',18,'#A8BACD')
-    text(958,612,'阈值 0.25   ·   '+('低分框需连续两帧' if 'fallback' in model else '单图检测'),16,'#9EB0C7')
+    text(958,612,'多视角融合  /  连续帧确认' if 'vote' in model else '阈值 0.25   ·   '+('低分框需连续两帧' if 'fallback' in model else '单图检测'),16,'#9EB0C7')
     text(25,670,credit,18,'#B8C9DB')
     return cv2.cvtColor(np.asarray(im),cv2.COLOR_RGB2BGR)
 def paint(img,rows,title,mode,credit,model,sizes,stamp):
@@ -123,7 +124,7 @@ def run(a):
     objects=YOLO(str(a.objects or root/'six_l/fit/weights/best.pt'))
     fallback=YOLO(str(root/'objects_best.pt'))
     cv2.setNumThreads(2)
-    source={d['key']:d for d in json.loads((root/'web_tests/sources.json').read_text(encoding='utf-8'))}
+    source={} if a.personal else {d['key']:d for d in json.loads((root/'web_tests/sources.json').read_text(encoding='utf-8'))}
     scenes=SCENES
     if a.personal:
         scenes=[(0,5.7,10.6,'桌面水瓶',''),(0,12,16.7,'干扰物测试',''),(0,18.6,23.2,'桌面剪刀',''),(1,0,5,'多物体测试','')]
@@ -145,7 +146,14 @@ def run(a):
                     repeat=45 if j==4 else (33 if j<4 else 30)
                     proc.stdin.write(board.tobytes()*repeat);count+=repeat
                     print(file.name,ang,[(b[0],round(b[1],2)) for b in rows],flush=True)
+            if a.stable:
+                import torch
+                torch.set_num_threads(2)
+                from stable_vote import Confirm,collect,CATS
+                if any([m.names[i] for i in range(len(m.names))]!=CATS for m in (objects,fallback)):
+                    raise ValueError('Expected HW4 six-class models in the original label order')
             for key,start,stop,title,by in scenes:
+                if a.stable:detector=Confirm()
                 if a.personal:
                     file=a.personal[key];credit='手机实拍   /   未参与训练';mode='实拍视频 · 本地复核'
                 else:
@@ -161,19 +169,22 @@ def run(a):
                     if not ok or idx/rate>=stop:break
                     if idx/rate+1e-6<next_time:continue
                     next_time+=1/FPS
-                    raw=predict(objects,im,[640])
-                    primary=raw
-                    extra=[]
-                    if not primary or not any(p[0]=='scissors' for p in primary):
-                        for b in predict(fallback,im,[480]):
-                            if ((not primary and b[0]=='bottle' and b[1]>=.85) or (b[0]=='scissors' and b[1]>=.30)):
-                                if not any(overlap(b[2],p[2])>.40 for p in primary):extra.append(b)
-                    raw=primary+extra
-                    rows=[b for b in raw if b[1]>=.50 or any(b[0]==p[0] and overlap(b[2],p[2])>=.25 for p in previous)]
-                    previous=raw
+                    if a.stable:
+                        rows,primary,extra=detector.step(collect(objects,fallback,im,a.device))
+                    else:
+                        raw=predict(objects,im,[640])
+                        primary=raw
+                        extra=[]
+                        if not primary or not any(p[0]=='scissors' for p in primary):
+                            for b in predict(fallback,im,[480]):
+                                if ((not primary and b[0]=='bottle' and b[1]>=.85) or (b[0]=='scissors' and b[1]>=.30)):
+                                    if not any(overlap(b[2],p[2])>.40 for p in primary):extra.append(b)
+                        raw=primary+extra
+                        rows=[b for b in raw if b[1]>=.50 or any(b[0]==p[0] and overlap(b[2],p[2])>=.25 for p in previous)]
+                        previous=raw
                     stats.update(set(b[0] for b in rows))
                     audit.write(json.dumps([file.name,idx,idx/rate,rows,primary,extra])+'\n')
-                    board=paint(im,rows,title,mode,credit,'YOLO11l + 11s fallback',[640,480],f'{file.stem}   /   {idx/rate:.2f} s')
+                    board=paint(im,rows,title,mode,credit,'YOLO11l + 11s vote' if a.stable else 'YOLO11l + 11s fallback',[640,960,480] if a.stable else [640,480],f'{file.stem}   /   {idx/rate:.2f} s')
                     proc.stdin.write(board.tobytes());count+=1;n+=1
                 cap.release();assert n>0
                 print(file.name,n,dict(stats),flush=True)
@@ -183,6 +194,7 @@ def run(a):
     cap.release();print('Verified',dest,count,count/FPS,flush=True)
 if __name__=='__main__':
     p=argparse.ArgumentParser()
+    p.add_argument('--stable',action='store_true',help='Use three-view box voting and temporal confirmation')
     p.add_argument('--repo',type=Path,default=Path(__file__).resolve().parent)
     p.add_argument('--videos',type=Path);p.add_argument('--brand-data',type=Path)
     p.add_argument('--objects',type=Path);p.add_argument('--weights',type=Path);p.add_argument('--output',type=Path,required=True)
