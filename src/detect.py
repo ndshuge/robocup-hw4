@@ -1,8 +1,11 @@
 """Run the unchanged HW4 checkpoint on a camera or a supplied video.
 
-Compare --imgsz 960 against 640 on the same source for small objects.
+From the repository root, run python src/detect.py --source input.mp4
+Use --weights weights/best.pt for the four water brands.
+For the final multi-view demo, see src/train_enhanced.py.
 """
 import argparse
+from pathlib import Path
 
 
 def probability(value):
@@ -14,7 +17,7 @@ def probability(value):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--weights", required=True)
+    p.add_argument("--weights", default=str(Path(__file__).resolve().parents[1] / "weights" / "objects_best.pt"))
     p.add_argument("--source", required=True)
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--conf", type=probability, default=0.25)

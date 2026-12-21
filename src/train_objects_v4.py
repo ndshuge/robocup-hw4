@@ -2,7 +2,8 @@
 from pathlib import Path
 import json, torch
 from ultralytics import YOLO
-from train_objects_v3 import CLASSES, SELECT
+CLASSES={0:'bottle',1:'cup',2:'laptop',3:'cell phone',4:'book',5:'scissors'}
+SELECT=[39,41,63,67,73,76]
 def init_model():
     model=YOLO("yolo11s.pt")
     assert [model.names[i] for i in SELECT]==list(CLASSES.values())

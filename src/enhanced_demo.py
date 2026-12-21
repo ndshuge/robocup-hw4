@@ -165,7 +165,7 @@ def scorecard(path):
 def run(a):
     root=a.repo;dest=a.output; dest.parent.mkdir(parents=True,exist_ok=True)
     objects=YOLO(str(a.objects or root/'six_l/fit/weights/best.pt'))
-    fallback=YOLO(str(root/'objects_best.pt'))
+    fallback=YOLO(str(Path(__file__).resolve().parents[1]/'weights/objects_best.pt'))
     cv2.setNumThreads(2)
     source={} if a.personal else {d['key']:d for d in json.loads((root/'web_tests/sources.json').read_text(encoding='utf-8'))}
     scenes=SCENES
